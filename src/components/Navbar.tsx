@@ -85,7 +85,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentPath = '/' })
                 onClick={(e) => onNavigate?.('/#install', e)}
                 className="btn-primary px-5 py-2.5 text-[12px]"
               >
-                Get APK
+                Get App
               </a>
           </div>
 
