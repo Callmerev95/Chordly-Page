@@ -17,7 +17,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           <StaggerItem y={14} className="col-span-2 md:col-span-3 lg:col-span-5 space-y-3 pb-6 border-b border-white/[0.08] lg:pb-0 lg:border-b-0">
             <ChordlyLogo size="md" showWordmark={true} />
             <p className="text-white/55 text-[14px] leading-[1.55] max-w-sm">
-              Independent YouTube Music player for Android, Wear OS, and the web. Open source under GPL-3.0.
+              Independent YouTube Music player for Android, Wear OS, Android TV, Desktop, and the web. Open source under GPL-3.0.
             </p>
           </StaggerItem>
 
@@ -64,7 +64,18 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 </a>
               </li>
               <li>
-                <span className="text-white/30">Desktop &amp; iOS (Soon)</span>
+                <a
+                  href="https://github.com/Callmerev95/Chordly-Desktop/releases/latest"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-white transition-colors"
+                >
+                  <span>Desktop</span>
+                  <ExternalLink className="w-3 h-3 shrink-0" />
+                </a>
+              </li>
+              <li>
+                <span className="text-white/30">iOS (Soon)</span>
               </li>
             </ul>
           </StaggerItem>

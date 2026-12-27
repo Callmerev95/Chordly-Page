@@ -1,10 +1,12 @@
 export type NewsCategory = 'release' | 'announcement';
+export type ReleaseSource = 'android' | 'desktop';
 
 export interface NewsEntry {
   id: string;
   category: NewsCategory;
   categoryLabel: string;
   dateLabel: string;
+  publishedAt?: string;
   versionTag?: string;
   platformScope: string;
   title: string;
@@ -21,6 +23,7 @@ export interface ReleaseAsset {
 }
 
 export interface ReleaseInfo {
+  source: ReleaseSource;
   tag: string;
   name: string;
   body: string;
@@ -29,13 +32,29 @@ export interface ReleaseInfo {
   assets: ReleaseAsset[];
 }
 
-const RELEASES_API_URL =
-  'https://api.github.com/repos/Callmerev95/Chordly-release/releases?per_page=100';
-const CACHE_TTL_MS = 10 * 60 * 1000;
-const SESSION_KEY = 'chordly:releases:v1';
+const RELEASE_REPOS: Record<ReleaseSource, string> = {
+  android: 'Callmerev95/Chordly-release',
+  desktop: 'Callmerev95/Chordly-Desktop',
+};
 
-let memoryCache: { at: number; data: ReleaseInfo[] } | null = null;
-let inflight: Promise<ReleaseInfo[]> | null = null;
+const CACHE_TTL_MS = 10 * 60 * 1000;
+const SESSION_KEY_PREFIX = 'chordly:releases:v2';
+
+interface ReleaseCacheEntry {
+  at: number;
+  data: ReleaseInfo[];
+}
+
+const memoryCaches: Partial<Record<ReleaseSource, ReleaseCacheEntry>> = {};
+const inflightBySource: Partial<Record<ReleaseSource, Promise<ReleaseInfo[]>>> = {};
+
+function releasesApiUrl(source: ReleaseSource): string {
+  return `https://api.github.com/repos/${RELEASE_REPOS[source]}/releases?per_page=100`;
+}
+
+function sessionKey(source: ReleaseSource): string {
+  return `${SESSION_KEY_PREFIX}:${source}`;
+}
 
 function normalizeTag(raw: string): string {
   const tag = raw.trim();
@@ -64,7 +83,7 @@ function coerceAsset(item: unknown): ReleaseAsset | null {
   };
 }
 
-function coerceRelease(item: unknown): ReleaseInfo | null {
+function coerceRelease(item: unknown, source: ReleaseSource): ReleaseInfo | null {
   if (!item || typeof item !== 'object') return null;
   const release = item as {
     tag_name?: unknown;
@@ -83,6 +102,7 @@ function coerceRelease(item: unknown): ReleaseInfo | null {
   const assets = Array.isArray(release.assets) ? release.assets : [];
 
   return {
+    source,
     tag,
     name:
       typeof release.name === 'string' && release.name.trim()
@@ -97,9 +117,9 @@ function coerceRelease(item: unknown): ReleaseInfo | null {
   };
 }
 
-function readSessionCache(): { at: number; data: ReleaseInfo[] } | null {
+function readSessionCache(source: ReleaseSource): ReleaseCacheEntry | null {
   try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
+    const raw = sessionStorage.getItem(sessionKey(source));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { at?: unknown; data?: unknown };
     if (
@@ -115,33 +135,38 @@ function readSessionCache(): { at: number; data: ReleaseInfo[] } | null {
   return null;
 }
 
-function writeSessionCache(value: { at: number; data: ReleaseInfo[] }): void {
+function writeSessionCache(source: ReleaseSource, value: ReleaseCacheEntry): void {
   try {
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(value));
+    sessionStorage.setItem(sessionKey(source), JSON.stringify(value));
   } catch {
     // Quota or private-mode restrictions — memory cache still applies.
   }
 }
 
-export async function fetchReleases(signal?: AbortSignal): Promise<ReleaseInfo[]> {
+export async function fetchReleases(
+  source: ReleaseSource = 'android',
+  signal?: AbortSignal
+): Promise<ReleaseInfo[]> {
+  const memoryCache = memoryCaches[source];
   if (memoryCache && Date.now() - memoryCache.at < CACHE_TTL_MS) {
     return memoryCache.data;
   }
 
-  const cached = readSessionCache();
+  const cached = readSessionCache(source);
   if (cached) {
-    memoryCache = cached;
+    memoryCaches[source] = cached;
     return cached.data;
   }
 
   // Dedupe concurrent callers (e.g. install + open-source sections on the home
   // page) so a single request reaches GitHub and populates the shared cache.
+  const inflight = inflightBySource[source];
   if (inflight) {
     return inflight;
   }
 
-  inflight = (async () => {
-    const response = await fetch(RELEASES_API_URL, {
+  const request = (async () => {
+    const response = await fetch(releasesApiUrl(source), {
       signal,
       headers: { Accept: 'application/vnd.github+json' },
     });
@@ -155,20 +180,41 @@ export async function fetchReleases(signal?: AbortSignal): Promise<ReleaseInfo[]
     }
 
     const data = json
-      .map(coerceRelease)
+      .map((item) => coerceRelease(item, source))
       .filter((release): release is ReleaseInfo => release !== null)
       .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 
-    memoryCache = { at: Date.now(), data };
-    writeSessionCache(memoryCache);
+    const entry = { at: Date.now(), data };
+    memoryCaches[source] = entry;
+    writeSessionCache(source, entry);
     return data;
   })();
+  inflightBySource[source] = request;
 
   try {
-    return await inflight;
+    return await request;
   } finally {
-    inflight = null;
+    delete inflightBySource[source];
   }
+}
+
+export async function fetchAllReleases(signal?: AbortSignal): Promise<ReleaseInfo[]> {
+  const sources: ReleaseSource[] = ['android', 'desktop'];
+  const results = await Promise.allSettled(
+    sources.map((source) => fetchReleases(source, signal))
+  );
+  const fulfilled = results.filter(
+    (result): result is PromiseFulfilledResult<ReleaseInfo[]> => result.status === 'fulfilled'
+  );
+  if (fulfilled.length === 0) {
+    const first = results.find((result) => result.status === 'rejected');
+    throw first && first.status === 'rejected'
+      ? first.reason
+      : new Error('GitHub releases request failed');
+  }
+  return fulfilled
+    .flatMap((result) => result.value)
+    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 }
 
 function stripMarkdownInline(text: string): string {
@@ -192,7 +238,8 @@ export function extractChangelogHighlights(body: string): string[] {
     const line = rawLine.trim();
     const heading = /^#{2,6}\s+(.*)$/.exec(line);
     if (heading) {
-      inChangelog = heading[1].toLowerCase().includes('changelog');
+      const title = heading[1].toLowerCase();
+      inChangelog = /changelog|highlight|what'?s new/.test(title);
       continue;
     }
     if (!inChangelog) continue;
@@ -232,6 +279,17 @@ export function extractSummary(body: string, title: string): string {
   return '';
 }
 
+export function isInstallerAsset(name: string): boolean {
+  const lower = name.toLowerCase();
+  return (
+    lower.endsWith('.apk') ||
+    lower.endsWith('.exe') ||
+    lower.endsWith('.dmg') ||
+    lower.endsWith('.appimage') ||
+    lower.endsWith('.deb')
+  );
+}
+
 export function derivePlatformScope(assets: ReleaseAsset[]): string {
   const names = assets.map((asset) => asset.name.toLowerCase());
   const scopes: string[] = [];
@@ -240,6 +298,11 @@ export function derivePlatformScope(assets: ReleaseAsset[]): string {
   if (names.some((name) => name.includes('wear') && name.endsWith('.apk'))) scopes.push('Wear OS');
   if (names.some((name) => name.startsWith('tv-') && name.endsWith('.apk'))) {
     scopes.push('Android TV');
+  }
+  if (names.some((name) => name.endsWith('.exe'))) scopes.push('Windows');
+  if (names.some((name) => name.endsWith('.dmg'))) scopes.push('macOS');
+  if (names.some((name) => name.endsWith('.appimage') || name.endsWith('.deb'))) {
+    scopes.push('Linux');
   }
 
   return scopes.length > 0 ? scopes.join(' · ') : 'All Platforms';
@@ -279,19 +342,38 @@ export function findTvApk(assets: ReleaseAsset[]): ReleaseAsset | undefined {
   );
 }
 
+export function findWindowsInstaller(assets: ReleaseAsset[]): ReleaseAsset | undefined {
+  return assets.find((asset) => /\.exe$/i.test(asset.name));
+}
+
+export function findMacInstaller(assets: ReleaseAsset[]): ReleaseAsset | undefined {
+  return (
+    assets.find((asset) => /arm64.*\.dmg$/i.test(asset.name)) ||
+    assets.find((asset) => /\.dmg$/i.test(asset.name))
+  );
+}
+
+export function findLinuxInstaller(assets: ReleaseAsset[]): ReleaseAsset | undefined {
+  return (
+    assets.find((asset) => /\.appimage$/i.test(asset.name)) ||
+    assets.find((asset) => /\.deb$/i.test(asset.name))
+  );
+}
+
 export function mapReleaseToNewsEntry(release: ReleaseInfo): NewsEntry {
-  const apkAssets = release.assets.filter((asset) => asset.name.toLowerCase().endsWith('.apk'));
-  const isRelease = apkAssets.length > 0;
+  const installerAssets = release.assets.filter((asset) => isInstallerAsset(asset.name));
+  const isRelease = installerAssets.length > 0;
   const title = release.name || `Chordly ${release.tag}`;
   const summary =
     extractSummary(release.body, title) ||
     `${title} — read the full release notes on GitHub.`;
 
   return {
-    id: `release-${release.tag.replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase()}`,
+    id: `release-${release.source}-${release.tag.replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase()}`,
     category: isRelease ? 'release' : 'announcement',
     categoryLabel: isRelease ? 'Release' : 'Announcement',
     dateLabel: formatReleaseDate(release.publishedAt),
+    publishedAt: release.publishedAt || undefined,
     versionTag: isRelease ? release.tag : undefined,
     platformScope: derivePlatformScope(release.assets),
     title,
@@ -303,6 +385,27 @@ export function mapReleaseToNewsEntry(release: ReleaseInfo): NewsEntry {
 
 export function mapReleasesToNews(releases: ReleaseInfo[]): NewsEntry[] {
   return releases.map(mapReleaseToNewsEntry);
+}
+
+export function mergeNewsEntries(live: NewsEntry[], pinned: NewsEntry[]): NewsEntry[] {
+  const seen = new Set<string>();
+  const combined: NewsEntry[] = [];
+  for (const entry of [...live, ...pinned]) {
+    if (seen.has(entry.id)) continue;
+    seen.add(entry.id);
+    combined.push(entry);
+  }
+
+  return combined
+    .map((entry, index) => ({ entry, index, time: Date.parse(entry.publishedAt ?? '') }))
+    .sort((a, b) => {
+      const aValid = Number.isFinite(a.time);
+      const bValid = Number.isFinite(b.time);
+      if (aValid && bValid && a.time !== b.time) return b.time - a.time;
+      if (aValid !== bValid) return aValid ? -1 : 1;
+      return a.index - b.index;
+    })
+    .map(({ entry }) => entry);
 }
 
 export function latestReleaseTag(releases: ReleaseInfo[]): string {

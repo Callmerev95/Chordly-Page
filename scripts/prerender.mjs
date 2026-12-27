@@ -82,7 +82,7 @@ const routes = [
     outFile: 'index.html',
     title: 'Chordly — Independent YouTube Music Player with Synced Lyrics',
     description:
-      'Chordly is an independent, open-source YouTube Music player with 12 synced lyrics providers, Bit-Perfect USB DAC audio, and apps for Android, Wear OS, and the web.',
+      'Chordly is an independent, open-source YouTube Music player with 12 synced lyrics providers, Bit-Perfect USB DAC audio, and apps for Android, Wear OS, Android TV, Desktop, and the web.',
     canonical: `${ORIGIN}/`,
     robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
   },
@@ -109,7 +109,7 @@ const routes = [
     outFile: path.join('terms', 'index.html'),
     title: 'Terms of Service — Chordly',
     description:
-      'Terms of Service for Chordly, an independent open-source YouTube Music player for Android, Wear OS, and the web.',
+      'Terms of Service for Chordly, an independent open-source YouTube Music player for Android, Wear OS, Android TV, Desktop, and the web.',
     canonical: `${ORIGIN}/terms`,
     robots: 'index, follow',
   },

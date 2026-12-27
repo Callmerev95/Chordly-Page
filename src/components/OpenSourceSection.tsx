@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Github, Scale, Bug, ExternalLink } from 'lucide-react';
 import { ScrollReveal, StaggerGroup, StaggerItem } from './MotionPrimitives';
-import { fetchReleases, latestReleaseTag, sumDownloadCounts } from '../utils/releases';
+import { fetchAllReleases, latestReleaseTag, sumDownloadCounts } from '../utils/releases';
 
 const BASELINE_DOWNLOADS = 27;
-const BASELINE_RELEASE = 'v1.9.5';
+const BASELINE_RELEASE = 'v1.9.8';
 
 export const OpenSourceSection: React.FC = () => {
   const [totalDownloads, setTotalDownloads] = useState<number>(BASELINE_DOWNLOADS);
@@ -14,7 +14,7 @@ export const OpenSourceSection: React.FC = () => {
     const controller = new AbortController();
     let active = true;
 
-    fetchReleases(controller.signal)
+    fetchAllReleases(controller.signal)
       .then((releases) => {
         if (!active || releases.length === 0) return;
         const tag = latestReleaseTag(releases);
@@ -39,7 +39,7 @@ export const OpenSourceSection: React.FC = () => {
       label: 'Total Downloads',
       sub: 'Verified release downloads',
     },
-    { value: '4', label: 'Supported Platforms', sub: 'Android · Wear OS · Android TV · Web' },
+    { value: '5', label: 'Supported Platforms', sub: 'Android · Wear OS · Android TV · Web · Desktop' },
   ];
 
   return (

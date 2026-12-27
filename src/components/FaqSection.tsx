@@ -30,7 +30,7 @@ export const FaqSection: React.FC = () => {
     },
     {
       q: 'Is there an iOS version available?',
-      a: 'Not yet. Chordly is currently focused on Android, Wear OS, and the web, with Desktop and Android TV in active development. Native iOS remains a longer-term roadmap item—and in the meantime, you can stream via the Chordly Web Player.',
+      a: 'Not yet. Chordly is available for Android, Wear OS, Android TV, Windows, macOS, Linux, and the web. Native iOS remains a longer-term roadmap item—and in the meantime, you can stream via the Chordly Web Player.',
     },
     {
       q: 'How do synced lyrics work?',
@@ -38,7 +38,7 @@ export const FaqSection: React.FC = () => {
     },
     {
       q: 'How do I update Chordly?',
-      a: 'You can download newer APK releases directly from the GitHub Releases page. In-app update notifications alert you whenever a new version is published.',
+      a: 'Download newer releases from GitHub: Android, Wear OS, and Android TV builds from Chordly-release, and Windows, macOS, and Linux installers from Chordly-Desktop. In-app update notifications alert you whenever a new version is published.',
     },
   ];
 

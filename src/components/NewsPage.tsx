@@ -5,9 +5,10 @@ import { AUDIO_EASE, PILL_SPRING, StaggerGroup, StaggerItem } from './MotionPrim
 import { NewsEntrySkeletonList, Skeleton } from './ui/skeleton';
 import { NEWS_UPDATES } from '../data/newsUpdates';
 import {
-  fetchReleases,
+  fetchAllReleases,
   latestReleaseTag,
   mapReleasesToNews,
+  mergeNewsEntries,
   type NewsCategory,
   type NewsEntry,
 } from '../utils/releases';
@@ -26,7 +27,7 @@ const FILTER_TABS: Array<{ id: FilterOption; label: string }> = [
 ];
 
 const FALLBACK_RELEASE =
-  NEWS_UPDATES.find((entry) => entry.versionTag)?.versionTag ?? 'v1.9.5';
+  NEWS_UPDATES.find((entry) => entry.versionTag)?.versionTag ?? 'v1.9.8';
 
 const SOURCE_LABEL: Record<FeedSource, string> = {
   loading: 'Loading latest releases…',
@@ -45,12 +46,13 @@ export const NewsPage: React.FC<NewsPageProps> = () => {
     const controller = new AbortController();
     let active = true;
 
-    fetchReleases(controller.signal)
+    fetchAllReleases(controller.signal)
       .then((releases) => {
         if (!active) return;
         const mapped = mapReleasesToNews(releases);
         if (mapped.length > 0) {
-          setEntries(mapped);
+          const pinned = NEWS_UPDATES.filter((entry) => entry.category === 'announcement');
+          setEntries(mergeNewsEntries(mapped, pinned));
           setCurrentRelease(latestReleaseTag(releases) || FALLBACK_RELEASE);
           setSource('live');
         } else {
@@ -90,7 +92,7 @@ export const NewsPage: React.FC<NewsPageProps> = () => {
             </StaggerItem>
             <StaggerItem y={16}>
               <p className="mt-6 max-w-[580px] text-[17px] leading-[1.6] text-white/60">
-                Follow release notes, playback engine refinements, and platform milestones for Chordly across Android, Wear OS, and the web.
+                Follow release notes, playback engine refinements, and platform milestones for Chordly across Android, Wear OS, Android TV, Desktop, and the web.
               </p>
             </StaggerItem>
 

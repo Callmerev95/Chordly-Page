@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Download, ExternalLink, Smartphone, Watch, Tv, Globe, ArrowRight } from 'lucide-react';
+import { Download, ExternalLink, Smartphone, Watch, Tv, Globe, ArrowRight, Monitor } from 'lucide-react';
 import { ScrollReveal, StaggerGroup, StaggerItem } from './MotionPrimitives';
 import {
   fetchReleases,
   findAndroidApk,
+  findLinuxInstaller,
+  findMacInstaller,
   findTvApk,
   findWearApk,
+  findWindowsInstaller,
   formatMegabytes,
 } from '../utils/releases';
 
@@ -20,6 +23,22 @@ interface ReleaseInstallMeta {
   wear: AssetMeta;
   tv: AssetMeta;
 }
+
+interface DesktopInstallMeta {
+  version: string;
+  windows: AssetMeta;
+  mac: AssetMeta;
+  linux: AssetMeta;
+}
+
+const DESKTOP_RELEASES_URL = 'https://github.com/Callmerev95/Chordly-Desktop/releases/latest';
+
+const DEFAULT_DESKTOP_META: DesktopInstallMeta = {
+  version: 'v1.9.8',
+  windows: { sizeLabel: '', url: DESKTOP_RELEASES_URL },
+  mac: { sizeLabel: '', url: DESKTOP_RELEASES_URL },
+  linux: { sizeLabel: '', url: DESKTOP_RELEASES_URL },
+};
 
 const DEFAULT_RELEASE_META: ReleaseInstallMeta = {
   version: 'v1.9.5',
@@ -39,12 +58,13 @@ const DEFAULT_RELEASE_META: ReleaseInstallMeta = {
 
 export const InstallSection: React.FC = () => {
   const [releaseMeta, setReleaseMeta] = useState<ReleaseInstallMeta>(DEFAULT_RELEASE_META);
+  const [desktopMeta, setDesktopMeta] = useState<DesktopInstallMeta>(DEFAULT_DESKTOP_META);
 
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
 
-    fetchReleases(controller.signal)
+    fetchReleases('android', controller.signal)
       .then((releases) => {
         if (!active || releases.length === 0) return;
         const latest = releases[0];
@@ -74,6 +94,42 @@ export const InstallSection: React.FC = () => {
       controller.abort();
     };
   }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+
+    fetchReleases('desktop', controller.signal)
+      .then((releases) => {
+        if (!active || releases.length === 0) return;
+        const latest = releases[0];
+        const windowsAsset = findWindowsInstaller(latest.assets);
+        const macAsset = findMacInstaller(latest.assets);
+        const linuxAsset = findLinuxInstaller(latest.assets);
+
+        setDesktopMeta((prev) => ({
+          version: latest.tag,
+          windows: windowsAsset
+            ? { sizeLabel: formatMegabytes(windowsAsset.size), url: windowsAsset.downloadUrl }
+            : prev.windows,
+          mac: macAsset
+            ? { sizeLabel: formatMegabytes(macAsset.size), url: macAsset.downloadUrl }
+            : prev.mac,
+          linux: linuxAsset
+            ? { sizeLabel: formatMegabytes(linuxAsset.size), url: linuxAsset.downloadUrl }
+            : prev.linux,
+        }));
+      })
+      .catch(() => {
+        // Retain fallback metadata if offline or rate-limited
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, []);
+
   return (
     <section id="install" className="scroll-mt-20 py-20 sm:py-24 bg-[#070708] border-b border-white/[0.08]">
       <div className="max-w-7xl mx-auto px-[4vw] sm:px-6 lg:px-8">
@@ -365,6 +421,63 @@ export const InstallSection: React.FC = () => {
                 <p className="text-center font-mono text-[11px] text-white/40">
                   Requires Chordly browser extension bridge
                 </p>
+              </div>
+            </div>
+          </StaggerItem>
+        </StaggerGroup>
+
+        {/* Desktop Card */}
+        <StaggerGroup className="mt-5">
+          <StaggerItem>
+            <div className="w-full p-7 rounded-[28px] v29-glass-card flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+              <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center text-[#ff2d55]">
+                    <Monitor className="w-4 h-4" />
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-white text-[#070708] font-mono text-[10px] uppercase tracking-wider font-semibold">
+                    New
+                  </span>
+                </div>
+                <div>
+                  <h3 className="font-serif italic text-[26px] text-white">Chordly Desktop</h3>
+                  <p className="font-mono text-[11px] text-white/45 mt-1 tabular-nums">
+                    {desktopMeta.version} · Windows · macOS · Linux
+                  </p>
+                </div>
+                <p className="max-w-[560px] text-[14px] text-white/60 leading-[1.6]">
+                  Native Electron app with synced lyrics, Automix, Bit-Perfect output on Windows, offline downloads, Listen Together, and system tray / media key controls.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href={desktopMeta.windows.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary py-2.5 px-4 flex items-center justify-center gap-2"
+                >
+                  <Download className="w-4 h-4 shrink-0" />
+                  <span>Windows</span>
+                </a>
+                <a
+                  href={desktopMeta.mac.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-secondary py-2.5 px-4 flex items-center justify-center gap-2"
+                >
+                  <Download className="w-4 h-4 shrink-0" />
+                  <span>macOS</span>
+                </a>
+                <a
+                  href={desktopMeta.linux.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-secondary py-2.5 px-4 flex items-center justify-center gap-2"
+                >
+                  <Download className="w-4 h-4 shrink-0" />
+                  <span>Linux</span>
+                </a>
               </div>
             </div>
           </StaggerItem>
