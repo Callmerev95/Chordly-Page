@@ -79,7 +79,7 @@ export const NewsPage: React.FC<NewsPageProps> = () => {
       {/* Editorial Header */}
       <section className="pt-32 sm:pt-36 pb-16 lg:pb-20">
         <div className="mx-auto max-w-7xl px-[4vw] sm:px-6 lg:px-8">
-          <StaggerGroup immediate stagger={0.07} delay={0.02} className="max-w-[760px]">
+          <StaggerGroup immediate stagger={0.11} delay={0.08} className="max-w-[760px]">
             <StaggerItem y={12}>
               <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#ff2d55]">
                 News &amp; Releases

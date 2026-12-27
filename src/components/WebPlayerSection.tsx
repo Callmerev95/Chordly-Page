@@ -126,8 +126,8 @@ export const WebPlayerSection: React.FC = () => {
 
           {/* Browser Window Mockup */}
           <ScrollReveal delay={0.1} y={24} scale={0.98} className="relative z-10 max-w-5xl mx-auto">
-            <ScrollParallax offsetRange={[26, -24]} scaleRange={[0.97, 1.015]}>
-              <DeviceFloat amplitude={3.5} duration={6.8} phaseDelay={0.4}>
+            <ScrollParallax offsetRange={[46, -42]} scaleRange={[0.96, 1.02]}>
+              <DeviceFloat amplitude={4.5} duration={8.2} phaseDelay={0.4}>
                 <BrowserFrame slides={browserSlides} activeSlideId={activeTab} url={current.url} />
               </DeviceFloat>
             </ScrollParallax>

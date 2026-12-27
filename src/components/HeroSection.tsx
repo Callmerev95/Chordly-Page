@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Download, ExternalLink, Disc3 } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { AUDIO_EASE, DeviceFloat, ScrollParallax, StaggerGroup, StaggerItem } from './MotionPrimitives';
+import { CINEMATIC_EASE, DeviceFloat, ScrollParallax, StaggerGroup, StaggerItem } from './MotionPrimitives';
 import { DeviceMediaSkeleton } from './ui/skeleton';
 
 export const HeroSection: React.FC = () => {
@@ -34,19 +34,24 @@ export const HeroSection: React.FC = () => {
       href: '#install-tv',
     },
     {
+      title: 'Desktop',
+      desc: 'Native Windows, macOS, and Linux client with synced lyrics, Automix, and bit-perfect Windows output.',
+      href: '#install-desktop',
+    },
+    {
       title: 'Web Player',
       desc: 'Full YouTube Music library access via browser extension bridge with synced lyrics and Discord RPC.',
       href: '#web-player',
     },
   ];
 
-  const heroEnter = (delay = 0, y = 16) =>
+  const heroEnter = (delay = 0, y = 20) =>
     prefersReducedMotion
       ? undefined
       : {
           initial: { opacity: 0, y },
           animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.44, delay, ease: AUDIO_EASE },
+          transition: { duration: 0.92, delay, ease: CINEMATIC_EASE },
         };
 
   return (
@@ -102,19 +107,19 @@ export const HeroSection: React.FC = () => {
 
           {/* Right Column: Floating Triple-Phone Visual Showcase with Scroll-Linked Depth */}
           <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96, y: 18 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.95, y: 26 }}
             animate={prefersReducedMotion ? undefined : { opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1, ease: AUDIO_EASE }}
+            transition={{ duration: 1.05, delay: 0.14, ease: CINEMATIC_EASE }}
             className="lg:col-span-6 flex items-center justify-center"
           >
             {!heroImageError ? (
               <ScrollParallax
-                offsetRange={[0, 34]}
-                scaleRange={[1, 0.955]}
+                offsetRange={[0, 62]}
+                scaleRange={[1, 0.93]}
                 scrollOffset={['start start', 'end start']}
                 className="w-full flex justify-center"
               >
-                <DeviceFloat amplitude={6} duration={6.4} className="w-full flex justify-center">
+                <DeviceFloat amplitude={7} duration={7.8} className="w-full flex justify-center">
                   <div className="relative w-full max-w-[680px] lg:max-w-none lg:w-[106%] lg:shrink-0 aspect-[1.32/1] overflow-hidden mx-auto select-none">
                     {!heroImageLoaded && (
                       <div className="absolute inset-0 z-0 pointer-events-none">
@@ -155,30 +160,32 @@ export const HeroSection: React.FC = () => {
           </motion.div>
         </div>
 
-        {/* Variation 29 Bottom 4-Column Hairline Feature Strip */}
+        {/* Variation 29 Bottom 5-Column Hairline Feature Strip */}
         <StaggerGroup
           immediate
-          stagger={0.07}
-          delay={0.18}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 border-t border-white/[0.08]"
+          stagger={0.11}
+          delay={0.28}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 border-t border-white/[0.08]"
         >
           {platformSummary.map((cell, idx) => {
             const borderClasses =
               idx === 0
-                ? 'md:border-r md:border-white/[0.08] md:pr-8 lg:pr-8'
+                ? 'md:border-r md:border-white/[0.08] md:pr-8 lg:pl-0 lg:pr-6'
                 : idx === 1
-                  ? 'border-t md:border-t-0 border-white/[0.08] md:pl-8 lg:border-r lg:border-white/[0.08] lg:px-8'
+                  ? 'border-t md:border-t-0 border-white/[0.08] md:pl-8 lg:border-r lg:border-white/[0.08] lg:px-6'
                   : idx === 2
-                    ? 'border-t lg:border-t-0 border-white/[0.08] md:border-r md:border-white/[0.08] md:pr-8 lg:px-8'
-                    : 'border-t lg:border-t-0 border-white/[0.08] md:pl-8 lg:pl-8';
+                    ? 'border-t lg:border-t-0 border-white/[0.08] md:border-r md:border-white/[0.08] md:pr-8 lg:px-6'
+                    : idx === 3
+                      ? 'border-t lg:border-t-0 border-white/[0.08] md:pl-8 lg:border-r lg:border-white/[0.08] lg:px-6'
+                      : 'border-t lg:border-t-0 border-white/[0.08] md:col-span-2 lg:col-span-1 lg:pl-6 lg:pr-0';
 
             return (
-              <StaggerItem key={cell.title} y={16} className={borderClasses}>
+              <StaggerItem key={cell.title} y={22} className={borderClasses}>
                 <a
                   href={cell.href}
                   className="group py-7 md:py-9 block transition-colors"
                 >
-                  <h3 className="font-serif italic font-normal text-[24px] text-white group-hover:text-[#ff2d55] transition-colors mb-2.5">
+                  <h3 className="font-serif italic font-normal text-[22px] xl:text-[24px] text-white group-hover:text-[#ff2d55] transition-colors mb-2.5">
                     {cell.title}
                   </h3>
                   <p className="text-[14px] leading-[1.65] text-white/45 group-hover:text-white/70 transition-colors">

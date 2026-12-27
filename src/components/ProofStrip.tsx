@@ -20,7 +20,7 @@ export const ProofStrip: React.FC = () => {
 
   return (
     <div className="relative border-b border-white/[0.08] bg-[#070708] overflow-hidden py-3.5 select-none">
-      <ScrollReveal y={10} duration={0.4} className="w-full overflow-hidden">
+      <ScrollReveal y={14} duration={0.85} className="w-full overflow-hidden">
         <div
           className="group relative flex overflow-hidden w-full"
           aria-label="Chordly core features ticker"

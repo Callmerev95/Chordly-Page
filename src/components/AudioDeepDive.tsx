@@ -160,8 +160,8 @@ export const AudioDeepDive: React.FC = () => {
               })}
             </div>
 
-            <ScrollParallax offsetRange={[26, -22]} className="w-full flex justify-center">
-              <DeviceFloat amplitude={5} duration={6.0} phaseDelay={0.2} className="w-full flex justify-center">
+            <ScrollParallax offsetRange={[46, -40]} className="w-full flex justify-center">
+              <DeviceFloat amplitude={6} duration={7.5} phaseDelay={0.2} className="w-full flex justify-center">
                 <PhoneFrame
                   slides={phoneSlides}
                   activeSlideId={activeTab}

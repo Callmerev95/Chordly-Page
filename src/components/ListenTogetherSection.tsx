@@ -50,7 +50,7 @@ export const ListenTogetherSection: React.FC = () => {
           </ScrollReveal>
 
           {/* 3 Steps Grid */}
-          <StaggerGroup stagger={0.1} delay={0.06} className="relative z-10 grid grid-cols-1 md:grid-cols-3 border-t border-white/[0.08] mt-10">
+          <StaggerGroup stagger={0.12} delay={0.08} className="relative z-10 grid grid-cols-1 md:grid-cols-3 border-t border-white/[0.08] mt-10">
             {steps.map((step, idx) => {
               const Icon = step.icon;
               return (

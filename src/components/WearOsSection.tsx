@@ -25,18 +25,18 @@ export const WearOsSection: React.FC = () => {
           <div className="lg:col-span-5 relative flex items-center justify-center min-h-[290px] sm:min-h-[360px] rounded-[32px] v29-glass-card p-6 overflow-hidden">
             <div className="relative w-full max-w-[320px] flex items-center justify-center">
               <div className="absolute -top-4 right-2 sm:right-4 -rotate-3 scale-90 opacity-85">
-                <ScrollParallax offsetRange={[-24, 24]}>
-                  <ScrollReveal delay={0.08} scale={0.94}>
-                    <DeviceFloat amplitude={4} duration={5.6} phaseDelay={0}>
+                <ScrollParallax offsetRange={[-40, 40]}>
+                  <ScrollReveal delay={0.1} scale={0.94}>
+                    <DeviceFloat amplitude={5} duration={7.0} phaseDelay={0}>
                       <WatchFrame screenType="queue" />
                     </DeviceFloat>
                   </ScrollReveal>
                 </ScrollParallax>
               </div>
               <div className="relative z-20 translate-y-6 -translate-x-4">
-                <ScrollParallax offsetRange={[26, -26]}>
-                  <ScrollReveal delay={0.16} scale={0.94}>
-                    <DeviceFloat amplitude={5} duration={6.2} phaseDelay={1.1}>
+                <ScrollParallax offsetRange={[44, -44]}>
+                  <ScrollReveal delay={0.22} scale={0.94}>
+                    <DeviceFloat amplitude={6} duration={7.8} phaseDelay={1.1}>
                       <WatchFrame screenType="playback" title="Starboy" artist="The Weeknd" />
                     </DeviceFloat>
                   </ScrollReveal>
@@ -61,7 +61,7 @@ export const WearOsSection: React.FC = () => {
             </p>
 
             {/* 7 Bullets */}
-            <StaggerGroup stagger={0.05} amount={0.08} className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <StaggerGroup stagger={0.08} amount={0.08} className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               {bullets.map((bullet, idx) => (
                 <StaggerItem key={idx} y={12} className="flex items-start gap-2.5">
                   <div className="w-5 h-5 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center flex-shrink-0 mt-0.5 text-[#ff2d55]">

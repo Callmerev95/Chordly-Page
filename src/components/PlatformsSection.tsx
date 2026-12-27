@@ -21,7 +21,7 @@ export const PlatformsSection: React.FC = () => {
         </ScrollReveal>
 
         {/* Glass Cards Grid */}
-        <StaggerGroup stagger={0.085} amount={0.05} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
+        <StaggerGroup stagger={0.12} amount={0.05} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
           {/* Card 1: Android */}
           <StaggerItem y={24} scale={0.97} className="md:col-span-2 lg:col-span-6 lg:row-span-2 flex">
             <div className="w-full p-7 sm:p-8 rounded-[28px] v29-glass-card flex flex-col justify-between">
@@ -53,8 +53,8 @@ export const PlatformsSection: React.FC = () => {
               </div>
 
               <div className="mt-8 flex justify-center">
-                <ScrollParallax offsetRange={[20, -20]} className="w-full flex justify-center">
-                  <DeviceFloat amplitude={5} duration={6.2} className="w-full max-w-[300px] sm:max-w-[316px]">
+                <ScrollParallax offsetRange={[38, -38]} className="w-full flex justify-center">
+                  <DeviceFloat amplitude={6} duration={7.6} className="w-full max-w-[300px] sm:max-w-[316px]">
                     <PhoneFrame
                       src="/assets/chordly/android_app.webp"
                       alt="Chordly Android App Home Screen"
@@ -98,8 +98,8 @@ export const PlatformsSection: React.FC = () => {
               </div>
 
               <div className="mt-6 flex justify-center">
-                <ScrollParallax offsetRange={[24, -24]}>
-                  <DeviceFloat amplitude={4} duration={5.6} phaseDelay={0.6}>
+                <ScrollParallax offsetRange={[42, -42]}>
+                  <DeviceFloat amplitude={5} duration={6.9} phaseDelay={0.6}>
                     <WatchFrame screenType="playback" />
                   </DeviceFloat>
                 </ScrollParallax>
@@ -140,7 +140,7 @@ export const PlatformsSection: React.FC = () => {
               </div>
 
               <div className="mt-6">
-                <ScrollParallax offsetRange={[16, -16]}>
+                <ScrollParallax offsetRange={[30, -30]}>
                   <BrowserFrame
                     src="/assets/aistudio/assets-web-recent-lyrics.webp"
                     alt="Chordly Web Player Recently Played"

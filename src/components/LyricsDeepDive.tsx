@@ -46,7 +46,7 @@ export const LyricsDeepDive: React.FC = () => {
             </div>
 
             {/* Bullets */}
-            <StaggerGroup stagger={0.055} amount={0.08} className="space-y-2.5 pt-1">
+            <StaggerGroup stagger={0.085} amount={0.08} className="space-y-2.5 pt-1">
               {bullets.map((bullet, idx) => (
                 <StaggerItem key={idx} y={12} className="flex items-start gap-3">
                   <div className="w-5 h-5 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center flex-shrink-0 mt-0.5 text-[#ff2d55]">
@@ -110,8 +110,8 @@ export const LyricsDeepDive: React.FC = () => {
               })}
             </div>
 
-            <ScrollParallax offsetRange={[24, -22]} className="w-full">
-              <DeviceFloat amplitude={4} duration={6.4} phaseDelay={0.3} className="w-full">
+            <ScrollParallax offsetRange={[44, -40]} className="w-full">
+              <DeviceFloat amplitude={5} duration={7.9} phaseDelay={0.3} className="w-full">
               <div className="grid grid-cols-1 grid-rows-1 w-full place-items-center">
                 <motion.div
                   initial={false}

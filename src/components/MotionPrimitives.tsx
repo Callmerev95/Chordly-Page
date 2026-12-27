@@ -10,6 +10,8 @@ import {
 
 export const AUDIO_EASE = [0.16, 1, 0.3, 1] as const;
 
+export const CINEMATIC_EASE = [0.22, 1, 0.36, 1] as const;
+
 export const PILL_SPRING = {
   type: 'spring' as const,
   stiffness: 460,
@@ -18,9 +20,9 @@ export const PILL_SPRING = {
 };
 
 export const PARALLAX_SPRING = {
-  stiffness: 120,
-  damping: 24,
-  mass: 0.45,
+  stiffness: 58,
+  damping: 20,
+  mass: 0.95,
 };
 
 export const VIEWPORT_CONFIG = {
@@ -40,9 +42,9 @@ interface ScrollRevealProps extends HTMLMotionProps<'div'> {
 
 export const ScrollReveal: React.FC<ScrollRevealProps> = ({
   delay = 0,
-  duration = 0.44,
+  duration = 0.9,
   x = 0,
-  y = 20,
+  y = 26,
   scale = 1,
   amount = VIEWPORT_CONFIG.amount,
   children,
@@ -56,7 +58,7 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
       initial={prefersReducedMotion ? false : { opacity: 0, x, y, scale }}
       whileInView={prefersReducedMotion ? undefined : { opacity: 1, x: 0, y: 0, scale: 1 }}
       viewport={{ once: true, amount }}
-      transition={{ duration, delay, ease: AUDIO_EASE }}
+      transition={{ duration, delay, ease: CINEMATIC_EASE }}
       className={className}
       {...rest}
     >
@@ -74,8 +76,8 @@ interface StaggerGroupProps extends HTMLMotionProps<'div'> {
 }
 
 export const StaggerGroup: React.FC<StaggerGroupProps> = ({
-  stagger = 0.07,
-  delay = 0.03,
+  stagger = 0.11,
+  delay = 0.06,
   amount = VIEWPORT_CONFIG.amount,
   immediate = false,
   children,
@@ -117,9 +119,9 @@ interface StaggerItemProps extends HTMLMotionProps<'div'> {
 
 export const StaggerItem: React.FC<StaggerItemProps> = ({
   x = 0,
-  y = 18,
+  y = 24,
   scale = 1,
-  duration = 0.38,
+  duration = 0.85,
   children,
   className = '',
   ...rest
@@ -138,7 +140,7 @@ export const StaggerItem: React.FC<StaggerItemProps> = ({
                 x: 0,
                 y: 0,
                 scale: 1,
-                transition: { duration, ease: AUDIO_EASE },
+                transition: { duration, ease: CINEMATIC_EASE },
               },
             }
       }
@@ -162,7 +164,7 @@ interface ScrollParallaxProps {
 }
 
 export const ScrollParallax: React.FC<ScrollParallaxProps> = ({
-  offsetRange = [20, -20],
+  offsetRange = [36, -36],
   xRange,
   scaleRange,
   scrollOffset = ['start end', 'end start'],
@@ -211,8 +213,8 @@ interface DeviceFloatProps {
 }
 
 export const DeviceFloat: React.FC<DeviceFloatProps> = ({
-  amplitude = 5,
-  duration = 6,
+  amplitude = 6,
+  duration = 7.4,
   phaseDelay = 0,
   className = '',
   children,

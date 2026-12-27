@@ -12,7 +12,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
     <footer className="relative z-10 bg-[#070708] pt-14 pb-10 text-[14px] text-white/50 select-none">
       <div className="max-w-7xl mx-auto px-[4vw] sm:px-6 lg:px-8">
         {/* Directory Grid */}
-        <StaggerGroup stagger={0.065} amount={0.05} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-12 gap-x-6 gap-y-8 pb-10">
+        <StaggerGroup stagger={0.095} amount={0.05} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-12 gap-x-6 gap-y-8 pb-10">
           {/* Col 1: Brand & Bio */}
           <StaggerItem y={14} className="col-span-2 md:col-span-3 lg:col-span-5 space-y-3 pb-6 border-b border-white/[0.08] lg:pb-0 lg:border-b-0">
             <ChordlyLogo size="md" showWordmark={true} />

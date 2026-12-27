@@ -89,7 +89,7 @@ export const TestimonialsSection: React.FC = () => {
 
           {/* Right Column: Published coverflow, skeleton only when empty & loading, or honest intake empty-state */}
           <ScrollReveal delay={0.08} x={16} y={20} className="lg:col-span-7">
-            <ScrollParallax offsetRange={[20, -18]}>
+            <ScrollParallax offsetRange={[36, -34]}>
               {hasTestimonials ? (
                 <TestimonialCoverflow
                   items={items}

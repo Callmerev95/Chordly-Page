@@ -11,13 +11,13 @@ export const AmbientParallaxBackdrop: React.FC = () => {
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, PARALLAX_SPRING);
 
-  const primaryY = useTransform(smoothProgress, [0, 1], [0, -140]);
-  const primaryX = useTransform(smoothProgress, [0, 1], [0, -55]);
-  const primaryScale = useTransform(smoothProgress, [0, 0.5, 1], [1, 1.08, 0.96]);
+  const primaryY = useTransform(smoothProgress, [0, 1], [0, -230]);
+  const primaryX = useTransform(smoothProgress, [0, 1], [0, -90]);
+  const primaryScale = useTransform(smoothProgress, [0, 0.5, 1], [1, 1.12, 0.95]);
 
-  const secondaryY = useTransform(smoothProgress, [0, 1], [0, 120]);
-  const secondaryX = useTransform(smoothProgress, [0, 1], [0, 75]);
-  const secondaryScale = useTransform(smoothProgress, [0, 0.5, 1], [0.95, 1.1, 1]);
+  const secondaryY = useTransform(smoothProgress, [0, 1], [0, 210]);
+  const secondaryX = useTransform(smoothProgress, [0, 1], [0, 115]);
+  const secondaryScale = useTransform(smoothProgress, [0, 0.5, 1], [0.94, 1.14, 1]);
 
   return (
     <div

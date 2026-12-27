@@ -7,12 +7,12 @@ export const FinalCtaSection: React.FC = () => {
     <section className="py-20 sm:py-24 bg-[#070708] border-b border-white/[0.08]">
       <div className="max-w-7xl mx-auto px-[4vw] sm:px-6 lg:px-8">
         <ScrollReveal
-          scale={0.94}
-          y={24}
-          duration={0.5}
+          scale={0.95}
+          y={28}
+          duration={1.0}
           className="p-8 sm:p-14 lg:p-16 rounded-[36px] v29-glass-frame text-center"
         >
-          <StaggerGroup stagger={0.08} delay={0.06} className="relative z-10 max-w-2xl mx-auto space-y-6">
+          <StaggerGroup stagger={0.12} delay={0.1} className="relative z-10 max-w-2xl mx-auto space-y-6">
             <StaggerItem y={14}>
               <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#ff2d55]">
                 Ready to Listen · Free &amp; Open Source

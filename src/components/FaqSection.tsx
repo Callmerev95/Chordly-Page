@@ -82,7 +82,7 @@ export const FaqSection: React.FC = () => {
           </ScrollReveal>
 
           {/* Right Column (Accessible Accordion) */}
-          <StaggerGroup stagger={0.055} amount={0.06} className="lg:col-span-7 space-y-3">
+          <StaggerGroup stagger={0.085} amount={0.06} className="lg:col-span-7 space-y-3">
             {faqs.map((faq, idx) => {
               const isOpen = openIndex === idx;
               return (
